@@ -1,0 +1,11 @@
+fragment Image on FileField {
+  url
+  width
+  height
+  alt
+  format
+  focalPoint {
+    x
+    y
+  }
+}

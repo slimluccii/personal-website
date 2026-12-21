@@ -79,14 +79,11 @@ query Loader($locale: SiteLocale, $fallbackLocales: [SiteLocale!]) {
     endDate
     clientName
     cover {
-      responsiveImage(imgixParams: { ar: "16:9", fit: crop, w: 1600 }) {
-        ...ResponsiveImage
-      }
+      ...Image
+      blurUpThumb
     }
     clientLogo {
-      responsiveImage(imgixParams: { w: 600, h: 600, fit: crop }) {
-        ...ResponsiveImage
-      }
+      ...Image
     }
     technologies {
       name

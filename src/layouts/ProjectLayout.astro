@@ -4,7 +4,7 @@ import type { LoaderQuery } from "~/generated/datocms";
 import type { CdaStructuredTextValue } from "@datocms/astro";
 import Base from "~/layouts/Base.astro";
 import BackLink from "~/components/BackLink.astro";
-import { Image } from "@datocms/astro";
+import DatoPicture from "~/components/DatoPicture.astro";
 import Button from "~/components/Button.astro";
 import HeroMeta from "~/components/HeroMeta.astro";
 import HeroTitle from "~/components/HeroTitle.astro";
@@ -47,9 +47,15 @@ const cover = { width: "100%", height: "100%", objectFit: "cover", maxWidth: "no
     {/* The words first, like every other page; the cover follows as an object of its own. */}
     <PageHero class="project__header">
       <div class="project__eyebrow">
-        {data.clientLogo?.responsiveImage && (
+        {data.clientLogo && (
           <span class="project__logo">
-            <Image data={data.clientLogo.responsiveImage} sizes="40px" imgStyle={cover} />
+            <DatoPicture
+              image={data.clientLogo}
+              widths={[40, 80, 120]}
+              aspectRatio={1}
+              sizes="40px"
+              style={cover}
+            />
           </span>
         )}
         {period && <HeroMeta>{period}</HeroMeta>}
@@ -66,13 +72,15 @@ const cover = { width: "100%", height: "100%", objectFit: "cover", maxWidth: "no
       </div>
     </PageHero>
 
-    {data.cover?.responsiveImage && (
+    {data.cover && (
       <figure class="project__cover glass">
-        <Image
-          data={data.cover.responsiveImage}
+        <DatoPicture
+          image={data.cover}
+          widths={[480, 740, 1100, 1480, 1600]}
+          aspectRatio={16 / 9}
           priority
           sizes="(min-width: 1000px) 740px, (min-width: 800px) calc(100vw - 260px), 100vw"
-          imgStyle={cover}
+          style={cover}
         />
       </figure>
     )}
