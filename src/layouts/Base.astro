@@ -78,6 +78,7 @@ const menuItems = await getMenuItems(toLocale(locale));
 
     {/* Error pages have no translations and render in the default locale, which must not overwrite the cookie. */}
     {translations.length > 0 && <script src="./scripts/remember-locale.ts"></script>}
+    <script src="./scripts/analytics.ts"></script>
 
     <Font cssVariable="--font-switzer" preload={[{ style: "normal" }]} />
     {/* The italic is only above the fold in the hero, so only then is it worth fetching early. */}
