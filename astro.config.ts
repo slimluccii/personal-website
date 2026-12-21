@@ -35,6 +35,10 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: false,
   },
+  image: {
+    // DatoCMS transforms the images; the service only builds their URLs.
+    service: { entrypoint: "./src/datocms/image-service.ts" },
+  },
   security,
   fonts,
   env,

@@ -7,11 +7,16 @@ const ASSET_PATH = "/img";
 const FORWARDED_HEADERS = ["Content-Type", "ETag", "Last-Modified"];
 
 /**
- * DatoCMS picks the format from the Accept header, so a cached copy is only right for the browser
- * that asked. Oester refuses to cache a response that varies on Accept and sends it as no-store, so
- * the copy is kept private to the browser instead, which always sends the same Accept header.
+ * The URL alone decides what comes back (see `UPSTREAM_ACCEPT`), so browsers and Oester's edge
+ * may both keep a copy. A response that varied on Accept would be sent as no-store by Oester.
  */
-const CACHE_CONTROL = "private, max-age=31536000, immutable";
+const CACHE_CONTROL = "public, max-age=31536000, s-maxage=31536000, immutable";
+
+/**
+ * DatoCMS picks AVIF or WebP from the Accept header even when the URL names a format with `fm`.
+ * Asking for anything makes it follow `fm`, so the visitor's own Accept header is never passed on.
+ */
+const UPSTREAM_ACCEPT = "*/*";
 
 /** Points every DatoCMS asset URL in a query result at this site's asset proxy. */
 export function localizeAssetUrls<T>(data: T): T {
@@ -30,8 +35,7 @@ export async function proxyAsset(request: Request, path: string) {
   const upstream = new URL(`/${path}`, ASSET_ORIGIN);
   upstream.search = new URL(request.url).search;
 
-  const accept = request.headers.get("Accept");
-  const response = await fetch(upstream, { headers: accept ? { Accept: accept } : {} });
+  const response = await fetch(upstream, { headers: { Accept: UPSTREAM_ACCEPT } });
 
   const headers = new Headers({
     "Cache-Control": response.ok ? CACHE_CONTROL : "no-store",

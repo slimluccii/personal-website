@@ -31,7 +31,7 @@ describe("localizeAssetUrls", () => {
 });
 
 describe("proxyAsset", () => {
-  test("fetches the asset with its parameters and the visitor's Accept header", async () => {
+  test("fetches the asset with its parameters, letting the URL and not the visitor pick the format", async () => {
     const fetch = respondWith(
       new Response("avif", {
         headers: { "Content-Type": "image/avif", "Cache-Control": "public, max-age=31536000" },
@@ -45,13 +45,13 @@ describe("proxyAsset", () => {
 
     const [url, init] = fetch.mock.calls[0] as unknown as [URL, RequestInit];
     expect(url.href).toBe(`https://www.datocms-assets.com/${siteId}/seal.svg?auto=format&w=16`);
-    expect(new Headers(init.headers).get("Accept")).toBe("image/avif,*/*");
+    expect(new Headers(init.headers).get("Accept")).toBe("*/*");
     expect(new Headers(init.headers).has("Cookie")).toBe(false);
     expect(response.headers.get("Content-Type")).toBe("image/avif");
     expect(await response.text()).toBe("avif");
   });
 
-  test("lets only the browser cache the asset, since its format follows that browser's Accept header", async () => {
+  test("lets browsers and the edge cache the asset, since its URL decides its format", async () => {
     respondWith(
       new Response("avif", {
         headers: { "Content-Type": "image/avif", "Cache-Control": "public, max-age=31536000" },
@@ -63,7 +63,9 @@ describe("proxyAsset", () => {
       `${siteId}/seal.svg`,
     );
 
-    expect(response.headers.get("Cache-Control")).toBe("private, max-age=31536000, immutable");
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=31536000, s-maxage=31536000, immutable",
+    );
     // Oester sends any response that varies on more than its encoding as no-store.
     expect(response.headers.has("Vary")).toBe(false);
   });

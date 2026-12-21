@@ -1,0 +1,58 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { Picture } from "astro:assets";
+import type { ImageFragment } from "~/generated/datocms";
+
+type Props = Omit<HTMLAttributes<"img">, "src" | "srcset" | "width" | "height"> & {
+  image: ImageFragment & { blurUpThumb?: string | null };
+  /** The widths to offer the browser; the largest is also the width of the fallback. */
+  widths: number[];
+  /** Crops to this aspect ratio, around the image's focal point. The image's own ratio otherwise. */
+  aspectRatio?: number;
+  /** Fetches the image early, for an image above the fold. */
+  priority?: boolean;
+};
+
+const { image, widths, aspectRatio, priority, alt, style, ...attributes } = Astro.props;
+
+const ratio = aspectRatio ?? (image.width && image.height ? image.width / image.height : 1);
+// DatoCMS would scale a small upload up; offer no width beyond the original.
+const offered = image.width ? widths.filter((w) => w <= image.width!) : widths;
+const srcWidths = offered.length > 0 ? offered : [image.width ?? Math.min(...widths)];
+const width = Math.max(...srcWidths);
+const height = Math.round(width / ratio);
+
+const src = new URL(image.url, "http://placeholder");
+if (aspectRatio && image.focalPoint) {
+  src.searchParams.set("crop", "focalpoint");
+  src.searchParams.set("fp-x", String(image.focalPoint.x));
+  src.searchParams.set("fp-y", String(image.focalPoint.y));
+}
+
+// Photos fall back to JPEG; anything that may be transparent, such as a logo, to PNG.
+const fallbackFormat = image.format === "jpg" || image.format === "jpeg" ? "jpg" : "png";
+
+// The blurred thumbnail shows until the image itself has loaded on top of it.
+const background = image.blurUpThumb
+  ? `url("${image.blurUpThumb}") center / cover no-repeat`
+  : undefined;
+const mergedStyle =
+  background === undefined
+    ? style
+    : typeof style === "object" && style !== null
+      ? { background, ...style }
+      : `background: ${background};${style ?? ""}`;
+---
+
+<Picture
+  {...attributes}
+  src={`${src.pathname}${src.search}`}
+  alt={alt ?? image.alt ?? ""}
+  width={width}
+  height={height}
+  widths={srcWidths}
+  formats={["avif", "webp"]}
+  fallbackFormat={fallbackFormat}
+  priority={priority}
+  style={mergedStyle}
+/>
