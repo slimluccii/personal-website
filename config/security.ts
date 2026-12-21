@@ -4,7 +4,7 @@ export const security = {
   csp: {
     directives: [
       "default-src 'self'",
-      "img-src 'self' data: https://www.datocms-assets.com",
+      "img-src 'self' data:",
       "font-src 'self'",
       "connect-src 'self'",
       "base-uri 'self'",

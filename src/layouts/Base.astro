@@ -13,7 +13,6 @@ import ScrollMarker from "~/components/ScrollMarker.astro";
 import Menu from "~/components/Menu.astro";
 import { getMenuItems } from "~/datocms/menu";
 import { t, toLocale } from "~/i18n";
-import { imgix_host } from "~/generated/site.json";
 import { allowInlineScript } from "~/utils/allow-inline-script";
 import { socialLinks } from "~/data/contact";
 import jsMarker from "./scripts/js-marker.js?raw";
@@ -50,6 +49,12 @@ const xDefault = translations.find((t) => t.locale === i18n?.defaultLocale);
 const { origin, pathname } = Astro.url;
 
 const canonical = `${origin}${pathname}`;
+// Assets are served from this site under a relative path, and sharing previews need a full URL.
+const seoTags = seoMetaTags.map((tag) =>
+  tag.tag === "meta" && tag.attributes?.content?.startsWith("/")
+    ? { ...tag, attributes: { ...tag.attributes, content: `${origin}${tag.attributes.content}` } }
+    : tag,
+) as typeof seoMetaTags;
 const person = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -69,8 +74,7 @@ const menuItems = await getMenuItems(toLocale(locale));
     {/* minimum-scale stops mobile Chrome from zooming out to fit the open menu without JS. */}
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <link rel="preconnect" href={`https://${imgix_host}`} crossorigin />
-    <Seo data={seoMetaTags} />
+    <Seo data={seoTags} />
 
     {/* Error pages have no translations and render in the default locale, which must not overwrite the cookie. */}
     {translations.length > 0 && <script src="./scripts/remember-locale.ts"></script>}
