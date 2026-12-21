@@ -1,6 +1,6 @@
-# luukbrauckmann.nl
+# luuk.network
 
-Personal website for [luukbrauckmann.nl](https://luukbrauckmann.nl), built as a static
+Personal website for [luuk.network](https://luuk.network), built as a static
 site with [Astro](https://astro.build). All content, including translations and
 icons, comes from [DatoCMS](https://www.datocms.com).
 

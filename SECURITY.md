@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-This repository is the source of [luukbrauckmann.nl](https://luukbrauckmann.nl). There
+This repository is the source of [luuk.network](https://luuk.network). There
 are no released versions. Only the live site and the `main` branch receive
 security fixes.
 
