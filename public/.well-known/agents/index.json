@@ -1,8 +1,8 @@
 {
   "$schema": "https://datatracker.ietf.org/doc/draft-mozleywilliams-dnsop-dnsaid/",
-  "name": "luukbrauckmann.nl",
+  "name": "luuk.network",
   "description": "Personal site of Luuk Brauckmann, frontend engineer at De Voorhoede.",
-  "url": "https://luukbrauckmann.nl",
+  "url": "https://luuk.network",
   "contact": "mail@luukbrauckmann.nl",
   "agents": []
 }

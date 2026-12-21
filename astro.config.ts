@@ -18,7 +18,7 @@ const { fonts } = await import("./config/fonts");
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://luukbrauckmann.nl",
+  site: "https://luuk.network",
   adapter: oester(),
   integrations: [
     codegen(codegenConfig),
