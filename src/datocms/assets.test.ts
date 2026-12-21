@@ -48,9 +48,36 @@ describe("proxyAsset", () => {
     expect(new Headers(init.headers).get("Accept")).toBe("image/avif,*/*");
     expect(new Headers(init.headers).has("Cookie")).toBe(false);
     expect(response.headers.get("Content-Type")).toBe("image/avif");
-    expect(response.headers.get("Cache-Control")).toBe("public, max-age=31536000");
-    expect(response.headers.get("Vary")).toBe("Accept");
     expect(await response.text()).toBe("avif");
+  });
+
+  test("lets only the browser cache the asset, since its format follows that browser's Accept header", async () => {
+    respondWith(
+      new Response("avif", {
+        headers: { "Content-Type": "image/avif", "Cache-Control": "public, max-age=31536000" },
+      }),
+    );
+
+    const response = await proxyAsset(
+      new Request(`https://luuk.network/img/${siteId}/seal.svg`),
+      `${siteId}/seal.svg`,
+    );
+
+    expect(response.headers.get("Cache-Control")).toBe("private, max-age=31536000, immutable");
+    // Oester sends any response that varies on more than its encoding as no-store.
+    expect(response.headers.has("Vary")).toBe(false);
+  });
+
+  test("does not cache a failed fetch", async () => {
+    respondWith(new Response(null, { status: 502 }));
+
+    const response = await proxyAsset(
+      new Request(`https://luuk.network/img/${siteId}/seal.svg`),
+      `${siteId}/seal.svg`,
+    );
+
+    expect(response.status).toBe(502);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
 
   test("keeps a served SVG from running scripts on this origin", async () => {

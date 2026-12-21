@@ -4,7 +4,14 @@ const ASSET_ORIGIN = `https://${imgix_host}`;
 /** Where this site serves DatoCMS assets, so the browser only talks to this site. */
 const ASSET_PATH = "/img";
 
-const FORWARDED_HEADERS = ["Content-Type", "Cache-Control", "ETag", "Last-Modified"];
+const FORWARDED_HEADERS = ["Content-Type", "ETag", "Last-Modified"];
+
+/**
+ * DatoCMS picks the format from the Accept header, so a cached copy is only right for the browser
+ * that asked. Oester refuses to cache a response that varies on Accept and sends it as no-store, so
+ * the copy is kept private to the browser instead, which always sends the same Accept header.
+ */
+const CACHE_CONTROL = "private, max-age=31536000, immutable";
 
 /** Points every DatoCMS asset URL in a query result at this site's asset proxy. */
 export function localizeAssetUrls<T>(data: T): T {
@@ -23,12 +30,11 @@ export async function proxyAsset(request: Request, path: string) {
   const upstream = new URL(`/${path}`, ASSET_ORIGIN);
   upstream.search = new URL(request.url).search;
 
-  // DatoCMS picks AVIF or WebP from the Accept header when a URL asks for auto=format.
   const accept = request.headers.get("Accept");
   const response = await fetch(upstream, { headers: accept ? { Accept: accept } : {} });
 
   const headers = new Headers({
-    Vary: "Accept",
+    "Cache-Control": response.ok ? CACHE_CONTROL : "no-store",
     "X-Content-Type-Options": "nosniff",
     // An uploaded SVG is served from this origin, so it must not be able to run scripts here.
     "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
