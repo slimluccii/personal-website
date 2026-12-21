@@ -20,15 +20,15 @@ export type Exception = {
 
 export const services: ReadonlyArray<Service> = [
   {
-    name: "Deploybase",
-    href: "https://deploybase.eu",
+    name: "Oester",
+    href: "https://oester.fr",
     role: { en: "Hosting", nl: "Hosting" },
-    company: "TwanIT",
+    company: "Oester",
     place: { en: "Netherlands", nl: "Nederland" },
     coordinates: { lat: 52.1, lon: 5.3 },
     runsOn: {
-      en: "Scaleway in Paris and Bunny.net in Ljubljana",
-      nl: "Scaleway in Parijs en Bunny.net in Ljubljana",
+      en: "Bunny.net in Ljubljana for the site, Scaleway in Amsterdam and Paris for builds",
+      nl: "Bunny.net in Ljubljana voor de site, Scaleway in Amsterdam en Parijs voor builds",
     },
   },
   {
