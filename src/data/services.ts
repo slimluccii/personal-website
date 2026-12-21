@@ -53,6 +53,15 @@ export const services: ReadonlyArray<Service> = [
     runsOn: { en: "UpCloud in Amsterdam", nl: "UpCloud in Amsterdam" },
   },
   {
+    name: "Plausible",
+    href: "https://plausible.io",
+    role: { en: "Visitor statistics", nl: "Bezoekersstatistieken" },
+    company: "Plausible Insights OÜ",
+    place: { en: "Tartu, Estonia", nl: "Tartu, Estland" },
+    coordinates: { lat: 58.378, lon: 26.729 },
+    runsOn: { en: "Hetzner in Germany", nl: "Hetzner in Duitsland" },
+  },
+  {
     name: "Friendly Captcha",
     href: "https://friendlycaptcha.com",
     role: { en: "Spam protection", nl: "Spambescherming" },

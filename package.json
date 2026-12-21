@@ -16,6 +16,7 @@
     "@datocms/cma-client": "5.7.0",
     "@friendlycaptcha/sdk": "1.1.1",
     "@oester/astro": "0.2.0-dev-20261102062206",
+    "@plausible-analytics/tracker": "0.4.7",
     "astro": "7.4.12"
   },
   "devDependencies": {
